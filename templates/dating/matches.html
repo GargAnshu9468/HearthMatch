@@ -1,0 +1,789 @@
+{% extends 'dating/base.html' %}
+
+{% block title %}My Matches - HeartMatch{% endblock %}
+
+{% block content %}
+<div class="matches-page">
+    <div class="matches-container-page">
+        <div class="page-header">
+            <div class="header-content">
+                <h1 class="page-title">
+                    <i class="fas fa-heart-circle-check title-icon"></i>
+                    Your Matches
+                </h1>
+                <p class="page-subtitle">Connect with people who share your vibe</p>
+            </div>
+            {% if matches %}
+            <div class="matches-stats">
+                <div class="stat-card">
+                    <i class="fas fa-heart"></i>
+                    <div>
+                        <span class="stat-number">{{ matches|length }}</span>
+                        <span class="stat-label">Match{{ matches|length|pluralize:"es" }}</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-comments"></i>
+                    <div>
+                        <span class="stat-number">
+                            {% with total_unread=0 %}
+                                {% for match_data in matches %}
+                                    {% if match_data.unread_count > 0 %}
+                                        {{ total_unread|add:match_data.unread_count }}
+                                    {% endif %}
+                                {% endfor %}
+                            {% endwith %}
+                        </span>
+                        <span class="stat-label">Unread</span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        {% if matches %}
+        <div class="matches-list">
+            {% for match_data in matches %}
+            <div class="match-item {% if match_data.unread_count > 0 %}has-unread{% endif %}" data-username="{{ match_data.other_user.username }}">
+                <!-- Match Card -->
+                <a href="{% url 'profile' match_data.other_user.username %}" class="match-profile">
+                    <div class="avatar-wrapper">
+                        {% if match_data.other_profile.profile_picture %}
+                        <img src="{{ match_data.other_profile.profile_picture.url }}" alt="{{ match_data.other_user.username }}" class="match-avatar">
+                        {% else %}
+                        <div class="match-avatar-placeholder">
+                            {{ match_data.other_user.username.0|upper }}
+                        </div>
+                        {% endif %}
+                        <div class="online-indicator"></div>
+                    </div>
+                    
+                    <div class="match-info-text">
+                        <div class="name-row">
+                            <h3 class="match-name">{{ match_data.other_user.first_name|default:match_data.other_user.username }}</h3>
+                            <span class="match-score-badge">
+                                <i class="fas fa-heart"></i>
+                                {{ match_data.match.compatibility_score|floatformat:0 }}%
+                            </span>
+                        </div>
+                        
+                        <div class="message-preview">
+                            {% if match_data.last_message %}
+                                <i class="fas fa-{% if match_data.last_message.sender == user %}reply{% else %}comment{% endif %}"></i>
+                                <p class="match-last-message">
+                                    {% if match_data.last_message.sender == user %}
+                                        <span class="you-label">You: </span>
+                                    {% endif %}
+                                    {{ match_data.last_message.content|truncatewords:10 }}
+                                </p>
+                            {% else %}
+                                <i class="fas fa-sparkles"></i>
+                                <p class="match-last-message new-match">Say hi to your new match!</p>
+                            {% endif %}
+                        </div>
+                        
+                        {% if match_data.other_profile.location or match_data.other_profile.occupation %}
+                        <div class="quick-info">
+                            {% if match_data.other_profile.location %}
+                            <span class="info-tag">
+                                <i class="fas fa-map-marker-alt"></i>
+                                {{ match_data.other_profile.location }}
+                            </span>
+                            {% endif %}
+                            {% if match_data.other_profile.occupation %}
+                            <span class="info-tag">
+                                <i class="fas fa-briefcase"></i>
+                                {{ match_data.other_profile.occupation }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </a>
+                
+                <!-- Action Button -->
+                <div class="match-actions-list">
+                    <a href="{% url 'chat' match_data.other_user.username %}" class="btn-chat">
+                        <i class="fas fa-paper-plane"></i>
+                        <span>Message</span>
+                        {% if match_data.unread_count > 0 %}
+                        <span class="unread-badge pulse">{{ match_data.unread_count }}</span>
+                        {% endif %}
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-matches-state">
+            <div class="empty-illustration">
+                <div class="broken-heart-animation">
+                    <i class="fas fa-heart-crack"></i>
+                </div>
+                <div class="floating-hearts">
+                    <i class="fas fa-heart heart-1"></i>
+                    <i class="fas fa-heart heart-2"></i>
+                    <i class="fas fa-heart heart-3"></i>
+                </div>
+            </div>
+            
+            <h2>No Matches Yet</h2>
+            <p>Don't worry! Your perfect match is just a swipe away</p>
+            
+            <div class="empty-actions">
+                <a href="{% url 'home' %}" class="btn-primary-large">
+                    <i class="fas fa-compass"></i>
+                    <span>Start Discovering</span>
+                </a>
+                <a href="{% url 'edit_profile' %}" class="btn-secondary-large">
+                    <i class="fas fa-user-edit"></i>
+                    <span>Improve Profile</span>
+                </a>
+            </div>
+            
+            <div class="success-tips">
+                <h3>Tips to Get More Matches</h3>
+                <div class="tips-grid">
+                    <div class="tip-item">
+                        <div class="tip-icon">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                        <span>Add quality photos</span>
+                    </div>
+                    <div class="tip-item">
+                        <div class="tip-icon">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <span>Be more active</span>
+                    </div>
+                    <div class="tip-item">
+                        <div class="tip-icon">
+                            <i class="fas fa-pen-fancy"></i>
+                        </div>
+                        <span>Complete your bio</span>
+                    </div>
+                    <div class="tip-item">
+                        <div class="tip-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span>Be genuine</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+/* Page Layout */
+.matches-page {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+/* Page Header */
+.page-header {
+    margin-bottom: 3rem;
+}
+
+.header-content {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.page-title {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.title-icon {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size: 2.75rem;
+}
+
+.page-subtitle {
+    color: var(--gray);
+    font-size: 1.125rem;
+}
+
+/* Stats Cards */
+.matches-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, rgba(255, 107, 157, 0.05) 0%, rgba(99, 102, 241, 0.05) 100%);
+    border-radius: 20px;
+    border: 2px solid rgba(255, 107, 157, 0.1);
+    transition: var(--transition);
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.stat-card i {
+    font-size: 2.5rem;
+    color: var(--primary);
+}
+
+.stat-number {
+    display: block;
+    font-size: 2rem;
+    font-weight: 700;
+    font-family: var(--font-display);
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.stat-label {
+    display: block;
+    color: var(--gray);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+/* Matches List */
+.matches-list {
+    background: var(--white);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+}
+
+.match-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.75rem;
+    border-bottom: 2px solid var(--gray-light);
+    transition: var(--transition);
+    position: relative;
+}
+
+.match-item:last-child {
+    border-bottom: none;
+}
+
+.match-item.has-unread {
+    background: linear-gradient(135deg, rgba(255, 107, 157, 0.03) 0%, rgba(99, 102, 241, 0.03) 100%);
+}
+
+.match-item.has-unread::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+}
+
+.match-item:hover {
+    background: linear-gradient(135deg, rgba(255, 107, 157, 0.05) 0%, rgba(99, 102, 241, 0.05) 100%);
+    transform: translateX(4px);
+}
+
+/* Match Profile Link */
+.match-profile {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    text-decoration: none;
+    flex: 1;
+    min-width: 0;
+}
+
+/* Avatar */
+.avatar-wrapper {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.match-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid transparent;
+    background: linear-gradient(white, white) padding-box,
+                linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%) border-box;
+    transition: var(--transition);
+}
+
+.match-item:hover .match-avatar {
+    transform: scale(1.05);
+    box-shadow: var(--shadow-md);
+}
+
+.match-avatar-placeholder {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    font-size: 2rem;
+    font-weight: 700;
+    border: 3px solid transparent;
+}
+
+.online-indicator {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--success);
+    border: 3px solid var(--white);
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+    animation: pulse-online 2s ease-in-out infinite;
+}
+
+@keyframes pulse-online {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.1);
+        opacity: 0.8;
+    }
+}
+
+/* Match Info */
+.match-info-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.name-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.match-name {
+    font-size: 1.375rem;
+    font-weight: 700;
+    color: var(--dark);
+    margin: 0;
+}
+
+.match-score-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.875rem;
+    background: linear-gradient(135deg, rgba(255, 107, 157, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%);
+    color: var(--primary);
+    border-radius: 100px;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.match-score-badge i {
+    font-size: 0.75rem;
+}
+
+.message-preview {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.message-preview i {
+    color: var(--primary);
+    font-size: 0.875rem;
+    flex-shrink: 0;
+}
+
+.match-last-message {
+    color: var(--gray);
+    font-size: 0.9375rem;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.you-label {
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.new-match {
+    font-style: italic;
+    color: var(--secondary);
+    font-weight: 500;
+}
+
+.quick-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.info-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.75rem;
+    background: var(--gray-light);
+    color: var(--gray);
+    border-radius: 100px;
+    font-size: 0.8125rem;
+}
+
+.info-tag i {
+    font-size: 0.75rem;
+}
+
+/* Action Button */
+.match-actions-list {
+    flex-shrink: 0;
+    margin-left: 1rem;
+}
+
+.btn-chat {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 2rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    color: var(--white);
+    border-radius: 100px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: var(--transition);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+}
+
+.btn-chat::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn-chat:hover::before {
+    left: 100%;
+}
+
+.btn-chat:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.unread-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: var(--danger);
+    color: var(--white);
+    min-width: 24px;
+    height: 24px;
+    padding: 0 0.5rem;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+}
+
+.unread-badge.pulse {
+    animation: pulse-badge 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-badge {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.15);
+    }
+}
+
+/* Empty State */
+.no-matches-state {
+    text-align: center;
+    padding: 5rem 2rem;
+    background: linear-gradient(135deg, rgba(255, 107, 157, 0.03) 0%, rgba(99, 102, 241, 0.03) 100%);
+    border-radius: 32px;
+    border: 2px dashed var(--gray-light);
+}
+
+.empty-illustration {
+    position: relative;
+    height: 180px;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.broken-heart-animation {
+    font-size: 6rem;
+    color: var(--gray);
+    animation: heartBreak 3s ease-in-out infinite;
+}
+
+@keyframes heartBreak {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-5px);
+    }
+    75% {
+        transform: translateX(5px);
+    }
+}
+
+.floating-hearts {
+    position: absolute;
+    inset: 0;
+}
+
+.floating-hearts i {
+    position: absolute;
+    font-size: 1.5rem;
+    color: var(--primary);
+    opacity: 0.3;
+    animation: float-up 4s ease-in-out infinite;
+}
+
+.heart-1 {
+    left: 20%;
+    animation-delay: 0s;
+}
+
+.heart-2 {
+    left: 50%;
+    animation-delay: 1.3s;
+}
+
+.heart-3 {
+    left: 80%;
+    animation-delay: 2.6s;
+}
+
+@keyframes float-up {
+    0% {
+        bottom: 0;
+        opacity: 0;
+        transform: translateY(0) scale(0.5);
+    }
+    50% {
+        opacity: 0.3;
+        transform: translateY(-100px) scale(1);
+    }
+    100% {
+        bottom: 100%;
+        opacity: 0;
+        transform: translateY(-200px) scale(0.5);
+    }
+}
+
+.no-matches-state h2 {
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--dark);
+}
+
+.no-matches-state > p {
+    color: var(--gray);
+    font-size: 1.125rem;
+    margin-bottom: 3rem;
+}
+
+.empty-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-bottom: 4rem;
+    flex-wrap: wrap;
+}
+
+.btn-primary-large,
+.btn-secondary-large {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.25rem 2.5rem;
+    border-radius: 100px;
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.btn-primary-large {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    color: var(--white);
+    box-shadow: var(--shadow-lg);
+}
+
+.btn-primary-large:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-xl);
+}
+
+.btn-secondary-large {
+    background: var(--white);
+    color: var(--primary);
+    border: 2px solid var(--primary);
+}
+
+.btn-secondary-large:hover {
+    background: var(--primary);
+    color: var(--white);
+}
+
+/* Success Tips */
+.success-tips {
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.success-tips h3 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 2rem;
+    color: var(--dark);
+}
+
+.tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1.5rem;
+}
+
+.tip-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: var(--white);
+    border-radius: 16px;
+    transition: var(--transition);
+    box-shadow: var(--shadow-sm);
+}
+
+.tip-item:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+
+.tip-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(255, 107, 157, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary);
+    font-size: 1.5rem;
+}
+
+.tip-item span {
+    font-size: 0.875rem;
+    color: var(--gray);
+    text-align: center;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .page-title {
+        font-size: 2rem;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .matches-stats {
+        grid-template-columns: 1fr;
+    }
+    
+    .match-item {
+        flex-direction: column;
+        gap: 1.5rem;
+        align-items: flex-start;
+    }
+    
+    .match-profile {
+        width: 100%;
+    }
+    
+    .match-actions-list {
+        width: 100%;
+        margin-left: 0;
+    }
+    
+    .btn-chat {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .name-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .empty-actions {
+        flex-direction: column;
+    }
+    
+    .btn-primary-large,
+    .btn-secondary-large {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .tips-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+</style>
+{% endblock %}

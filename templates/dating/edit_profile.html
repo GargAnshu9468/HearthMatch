@@ -1,0 +1,866 @@
+{% extends 'dating/base.html' %}
+
+{% block title %}Edit Profile - HeartMatch{% endblock %}
+
+{% block content %}
+<div class="edit-profile-page">
+    <div class="edit-container">
+        <h1 class="page-title">Edit Your Profile</h1>
+        <p class="page-subtitle">Help us find your perfect match</p>
+        
+        <form method="post" enctype="multipart/form-data" class="profile-form" id="profileForm">
+            {% csrf_token %}
+            
+            <div class="form-section">
+                <h2 class="form-section-title">
+                    <i class="fas fa-user-circle section-icon"></i>
+                    Basic Information
+                </h2>
+                
+                <div class="form-group full-width">
+                    <label class="form-label">
+                        <i class="fas fa-camera"></i>
+                        Profile Picture
+                    </label>
+                    <div class="image-upload-wrapper">
+                        <div class="image-preview" id="imagePreview">
+                            {% if profile.profile_picture %}
+                            <img src="{{ profile.profile_picture.url }}" alt="Profile Picture">
+                            {% else %}
+                            <div class="preview-placeholder">
+                                <i class="fas fa-user"></i>
+                                <p>Upload your best photo</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <label for="id_profile_picture" class="upload-btn">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            Choose Photo
+                        </label>
+                        {{ form.profile_picture }}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-venus-mars"></i>
+                            {{ form.gender.label }}
+                        </label>
+                        <div class="custom-select-wrapper">
+                            {{ form.gender }}
+                            <i class="fas fa-chevron-down select-icon"></i>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-birthday-cake"></i>
+                            {{ form.date_of_birth.label }}
+                        </label>
+                        <div class="date-input-wrapper">
+                            {{ form.date_of_birth }}
+                            <i class="fas fa-calendar-alt date-icon"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-map-marker-alt"></i>
+                            {{ form.location.label }}
+                        </label>
+                        <div class="input-wrapper">
+                            {{ form.location }}
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-ruler-vertical"></i>
+                            {{ form.height.label }} (cm)
+                        </label>
+                        <div class="number-input-wrapper">
+                            <button type="button" class="number-btn minus" data-target="id_height">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            {{ form.height }}
+                            <button type="button" class="number-btn plus" data-target="id_height">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-briefcase"></i>
+                            {{ form.occupation.label }}
+                        </label>
+                        <div class="input-wrapper">
+                            {{ form.occupation }}
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-graduation-cap"></i>
+                            {{ form.education.label }}
+                        </label>
+                        <div class="input-wrapper">
+                            {{ form.education }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2 class="form-section-title">
+                    <i class="fas fa-pen-fancy section-icon"></i>
+                    About You
+                </h2>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-align-left"></i>
+                        {{ form.bio.label }}
+                    </label>
+                    <div class="textarea-wrapper">
+                        {{ form.bio }}
+                        <div class="char-counter">
+                            <span id="bioCounter">0</span>/500 characters
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-heart"></i>
+                        {{ form.interests.label }}
+                    </label>
+                    <div class="textarea-wrapper">
+                        {{ form.interests }}
+                        <small class="helper-text">
+                            <i class="fas fa-info-circle"></i>
+                            Separate interests with commas (e.g., hiking, reading, cooking)
+                        </small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2 class="form-section-title">
+                    <i class="fas fa-filter section-icon"></i>
+                    Preferences
+                </h2>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-search"></i>
+                            {{ form.looking_for.label }}
+                        </label>
+                        <div class="custom-select-wrapper">
+                            {{ form.looking_for }}
+                            <i class="fas fa-chevron-down select-icon"></i>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-heart-pulse"></i>
+                            {{ form.relationship_goal.label }}
+                        </label>
+                        <div class="custom-select-wrapper">
+                            {{ form.relationship_goal }}
+                            <i class="fas fa-chevron-down select-icon"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2 class="form-section-title">
+                    <i class="fas fa-brain section-icon"></i>
+                    Personality Traits
+                </h2>
+                <p class="form-section-desc">
+                    <i class="fas fa-magic"></i>
+                    Rate yourself on these personality dimensions to help our AI find better matches
+                </p>
+                
+                <div class="personality-grid">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-comments"></i>
+                            {{ form.extroversion.label }}
+                            <span class="trait-desc">(Outgoing)</span>
+                        </label>
+                        <div class="slider-wrapper">
+                            <input type="range" min="1" max="10" value="{{ form.extroversion.value|default:5 }}" 
+                                   class="personality-slider" id="slider_extroversion" data-target="id_extroversion">
+                            {{ form.extroversion }}
+                            <div class="slider-labels">
+                                <span>Reserved</span>
+                                <span class="slider-value" id="value_extroversion">{{ form.extroversion.value|default:5 }}</span>
+                                <span>Outgoing</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-lightbulb"></i>
+                            {{ form.openness.label }}
+                            <span class="trait-desc">(Creative)</span>
+                        </label>
+                        <div class="slider-wrapper">
+                            <input type="range" min="1" max="10" value="{{ form.openness.value|default:5 }}" 
+                                   class="personality-slider" id="slider_openness" data-target="id_openness">
+                            {{ form.openness }}
+                            <div class="slider-labels">
+                                <span>Traditional</span>
+                                <span class="slider-value" id="value_openness">{{ form.openness.value|default:5 }}</span>
+                                <span>Creative</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-tasks"></i>
+                            {{ form.conscientiousness.label }}
+                            <span class="trait-desc">(Organized)</span>
+                        </label>
+                        <div class="slider-wrapper">
+                            <input type="range" min="1" max="10" value="{{ form.conscientiousness.value|default:5 }}" 
+                                   class="personality-slider" id="slider_conscientiousness" data-target="id_conscientiousness">
+                            {{ form.conscientiousness }}
+                            <div class="slider-labels">
+                                <span>Spontaneous</span>
+                                <span class="slider-value" id="value_conscientiousness">{{ form.conscientiousness.value|default:5 }}</span>
+                                <span>Organized</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-handshake"></i>
+                            {{ form.agreeableness.label }}
+                            <span class="trait-desc">(Friendly)</span>
+                        </label>
+                        <div class="slider-wrapper">
+                            <input type="range" min="1" max="10" value="{{ form.agreeableness.value|default:5 }}" 
+                                   class="personality-slider" id="slider_agreeableness" data-target="id_agreeableness">
+                            {{ form.agreeableness }}
+                            <div class="slider-labels">
+                                <span>Competitive</span>
+                                <span class="slider-value" id="value_agreeableness">{{ form.agreeableness.value|default:5 }}</span>
+                                <span>Friendly</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-peace"></i>
+                            {{ form.emotional_stability.label }}
+                            <span class="trait-desc">(Calm)</span>
+                        </label>
+                        <div class="slider-wrapper">
+                            <input type="range" min="1" max="10" value="{{ form.emotional_stability.value|default:5 }}" 
+                                   class="personality-slider" id="slider_emotional_stability" data-target="id_emotional_stability">
+                            {{ form.emotional_stability }}
+                            <div class="slider-labels">
+                                <span>Sensitive</span>
+                                <span class="slider-value" id="value_emotional_stability">{{ form.emotional_stability.value|default:5 }}</span>
+                                <span>Calm</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <a href="{% url 'profile' user.username %}" class="btn-secondary">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </a>
+                <button type="submit" class="btn-primary">
+                    <i class="fas fa-check"></i>
+                    Save Profile
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+/* Enhanced Form Styles */
+.edit-profile-page {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.page-title {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.page-subtitle {
+    text-align: center;
+    color: var(--gray);
+    margin-bottom: 3rem;
+    font-size: 1.125rem;
+}
+
+.profile-form {
+    background: var(--white);
+    border-radius: 32px;
+    padding: 3rem;
+    box-shadow: var(--shadow-xl);
+}
+
+.form-section {
+    margin-bottom: 3rem;
+    padding-bottom: 3rem;
+    border-bottom: 2px solid var(--gray-light);
+}
+
+.form-section:last-of-type {
+    border-bottom: none;
+    margin-bottom: 2rem;
+}
+
+.form-section-title {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--dark);
+}
+
+.section-icon {
+    color: var(--primary);
+    font-size: 1.75rem;
+}
+
+.form-section-desc {
+    color: var(--gray);
+    margin-bottom: 2rem;
+    padding: 1rem 1.5rem;
+    background: linear-gradient(135deg, rgba(255, 107, 157, 0.05) 0%, rgba(99, 102, 241, 0.05) 100%);
+    border-radius: 12px;
+    border-left: 4px solid var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+    color: var(--dark);
+    font-size: 1rem;
+}
+
+.form-label i {
+    color: var(--primary);
+}
+
+.trait-desc {
+    font-weight: 400;
+    color: var(--gray);
+    font-size: 0.875rem;
+    margin-left: 0.25rem;
+}
+
+/* Image Upload Styles */
+.image-upload-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.image-preview {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 4px solid var(--primary);
+    box-shadow: var(--shadow-lg);
+    transition: var(--transition);
+}
+
+.image-preview:hover {
+    transform: scale(1.05);
+    box-shadow: var(--shadow-xl);
+}
+
+.image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.preview-placeholder {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+}
+
+.preview-placeholder i {
+    font-size: 4rem;
+    margin-bottom: 0.5rem;
+}
+
+.preview-placeholder p {
+    font-size: 0.875rem;
+    opacity: 0.9;
+}
+
+.upload-btn {
+    padding: 1rem 2.5rem;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    color: var(--white);
+    border-radius: 100px;
+    cursor: pointer;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    transition: var(--transition);
+    box-shadow: var(--shadow-md);
+}
+
+.upload-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+#id_profile_picture {
+    display: none;
+}
+
+/* Input Wrapper Styles */
+.input-wrapper input,
+.custom-select-wrapper select,
+.textarea-wrapper textarea,
+.date-input-wrapper input {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    border: 2px solid var(--gray-light);
+    border-radius: 16px;
+    font-size: 1rem;
+    font-family: var(--font-body);
+    transition: var(--transition);
+    background: var(--white);
+}
+
+.input-wrapper input:focus,
+.custom-select-wrapper select:focus,
+.textarea-wrapper textarea:focus,
+.date-input-wrapper input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(255, 107, 157, 0.1);
+}
+
+/* Custom Select Styles */
+.custom-select-wrapper {
+    position: relative;
+}
+
+.custom-select-wrapper select {
+    appearance: none;
+    padding-right: 3rem;
+    cursor: pointer;
+}
+
+.select-icon {
+    position: absolute;
+    right: 1.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--primary);
+    pointer-events: none;
+    font-size: 0.875rem;
+}
+
+/* Date Input Styles */
+.date-input-wrapper {
+    position: relative;
+}
+
+.date-icon {
+    position: absolute;
+    right: 1.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--primary);
+    pointer-events: none;
+}
+
+.date-input-wrapper input[type="date"] {
+    padding-right: 3rem;
+}
+
+/* Number Input with Increment/Decrement */
+.number-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: var(--white);
+    border: 2px solid var(--gray-light);
+    border-radius: 16px;
+    padding: 0.5rem;
+    transition: var(--transition);
+}
+
+.number-input-wrapper:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(255, 107, 157, 0.1);
+}
+
+.number-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    color: var(--white);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    font-size: 0.875rem;
+}
+
+.number-btn:hover {
+    transform: scale(1.1);
+    box-shadow: var(--shadow-md);
+}
+
+.number-btn:active {
+    transform: scale(0.95);
+}
+
+.number-input-wrapper input[type="number"] {
+    flex: 1;
+    border: none;
+    text-align: center;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--dark);
+    padding: 0.5rem;
+}
+
+.number-input-wrapper input[type="number"]:focus {
+    outline: none;
+}
+
+/* Hide number input spinners */
+.number-input-wrapper input[type="number"]::-webkit-inner-spin-button,
+.number-input-wrapper input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.unit-label {
+    font-weight: 600;
+    color: var(--gray);
+    padding: 0 0.5rem;
+}
+
+/* Textarea Styles */
+.textarea-wrapper {
+    position: relative;
+}
+
+.textarea-wrapper textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.char-counter {
+    position: absolute;
+    bottom: 0.75rem;
+    right: 1rem;
+    font-size: 0.75rem;
+    color: var(--gray);
+    background: rgba(255, 255, 255, 0.9);
+    padding: 0.25rem 0.75rem;
+    border-radius: 100px;
+}
+
+#bioCounter {
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.helper-text {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    color: var(--gray);
+    font-size: 0.875rem;
+    padding: 0.75rem 1rem;
+    background: rgba(99, 102, 241, 0.05);
+    border-radius: 8px;
+}
+
+.helper-text i {
+    color: var(--secondary);
+}
+
+/* Personality Slider Styles */
+.personality-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2.5rem;
+}
+
+.slider-wrapper {
+    padding: 1.5rem;
+    background: linear-gradient(135deg, rgba(255, 107, 157, 0.05) 0%, rgba(99, 102, 241, 0.05) 100%);
+    border-radius: 16px;
+    border: 2px solid transparent;
+    transition: var(--transition);
+}
+
+.slider-wrapper:hover {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-md);
+}
+
+.personality-slider {
+    width: 100%;
+    height: 8px;
+    border-radius: 100px;
+    background: var(--gray-light);
+    outline: none;
+    -webkit-appearance: none;
+    margin: 1rem 0;
+    cursor: pointer;
+}
+
+/* Chrome/Safari slider thumb */
+.personality-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(255, 107, 157, 0.3);
+    transition: var(--transition);
+}
+
+.personality-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    box-shadow: var(--shadow-md);
+}
+
+/* Firefox slider thumb */
+.personality-slider::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 2px 8px rgba(255, 107, 157, 0.3);
+    transition: var(--transition);
+}
+
+.personality-slider::-moz-range-thumb:hover {
+    transform: scale(1.2);
+    box-shadow: var(--shadow-md);
+}
+
+/* Slider track fill */
+.personality-slider {
+    background: linear-gradient(to right, var(--primary) 0%, var(--primary) 50%, var(--gray-light) 50%, var(--gray-light) 100%);
+}
+
+.slider-labels {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.slider-labels span:first-child,
+.slider-labels span:last-child {
+    color: var(--gray);
+    font-weight: 500;
+}
+
+.slider-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary);
+    padding: 0.25rem 1rem;
+    background: rgba(255, 107, 157, 0.1);
+    border-radius: 100px;
+}
+
+/* Hide original number inputs for personality traits */
+.slider-wrapper input[type="number"] {
+    display: none;
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    padding-top: 2rem;
+}
+
+.form-actions .btn-secondary,
+.form-actions .btn-primary {
+    padding: 1rem 2.5rem;
+    font-size: 1.125rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .personality-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .page-title {
+        font-size: 2rem;
+    }
+    
+    .profile-form {
+        padding: 2rem;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .form-actions .btn-secondary,
+    .form-actions .btn-primary {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Image Preview
+    const imageInput = document.getElementById('id_profile_picture');
+    const imagePreview = document.getElementById('imagePreview');
+    
+    if (imageInput) {
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.innerHTML = `<img src="${e.target.result}" alt="Profile Picture">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+    
+    // Bio Character Counter
+    const bioTextarea = document.querySelector('textarea[name="bio"]');
+    const bioCounter = document.getElementById('bioCounter');
+    
+    if (bioTextarea && bioCounter) {
+        function updateCounter() {
+            bioCounter.textContent = bioTextarea.value.length;
+        }
+        bioTextarea.addEventListener('input', updateCounter);
+        updateCounter();
+    }
+    
+    // Number Input Increment/Decrement
+    document.querySelectorAll('.number-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.dataset.target;
+            const input = document.getElementById(targetId);
+            const currentValue = parseInt(input.value) || 0;
+            
+            if (this.classList.contains('plus')) {
+                input.value = currentValue + 1;
+            } else if (this.classList.contains('minus')) {
+                input.value = Math.max(0, currentValue - 1);
+            }
+        });
+    });
+    
+    // Personality Sliders
+    document.querySelectorAll('.personality-slider').forEach(slider => {
+        const targetId = slider.dataset.target;
+        const hiddenInput = document.getElementById(targetId);
+        const valueDisplay = document.getElementById('value_' + targetId.replace('id_', ''));
+        
+        // Update gradient fill
+        function updateSlider() {
+            const value = slider.value;
+            const percentage = ((value - 1) / 9) * 100;
+            slider.style.background = `linear-gradient(to right, var(--primary) 0%, var(--primary) ${percentage}%, var(--gray-light) ${percentage}%, var(--gray-light) 100%)`;
+            
+            if (hiddenInput) hiddenInput.value = value;
+            if (valueDisplay) valueDisplay.textContent = value;
+        }
+        
+        slider.addEventListener('input', updateSlider);
+        updateSlider();
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HeartMatch - AI-Powered Dating Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="landing-body">
+    <nav class="landing-nav">
+        <div class="nav-container">
+            <a href="{% url 'landing' %}" class="nav-brand landing-brand">
+                <i class="fas fa-heart"></i>
+                <span>HeartMatch</span>
+            </a>
+            <div class="landing-nav-links">
+                <a href="{% url 'login' %}" class="btn-ghost">Sign In</a>
+                <a href="{% url 'register' %}" class="btn-primary">Get Started</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="hero-title">
+                    Find Your
+                    <span class="gradient-text">Perfect Match</span>
+                    with AI
+                </h1>
+                <p class="hero-subtitle">
+                    Experience intelligent matchmaking powered by advanced AI algorithms. 
+                    We analyze personality, interests, and compatibility to connect you with people who truly understand you.
+                </p>
+                <div class="hero-cta">
+                    <a href="{% url 'register' %}" class="btn-hero">
+                        Start Your Journey
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <span class="stat-number">10K+</span>
+                            <span class="stat-label">Happy Couples</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">95%</span>
+                            <span class="stat-label">Match Success</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="floating-card card-1">
+                    <div class="card-avatar">👩</div>
+                    <div class="card-info">
+                        <div class="card-name">Sarah</div>
+                        <div class="card-match">98% Match</div>
+                    </div>
+                    <div class="card-heart">💕</div>
+                </div>
+                <div class="floating-card card-2">
+                    <div class="card-avatar">👨</div>
+                    <div class="card-info">
+                        <div class="card-name">Alex</div>
+                        <div class="card-match">92% Match</div>
+                    </div>
+                    <div class="card-heart">❤️</div>
+                </div>
+                <div class="floating-card card-3">
+                    <div class="card-avatar">👩</div>
+                    <div class="card-info">
+                        <div class="card-name">Emma</div>
+                        <div class="card-match">89% Match</div>
+                    </div>
+                    <div class="card-heart">💖</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="features-container">
+            <div class="section-header">
+                <h2 class="section-title">Why Choose HeartMatch?</h2>
+                <p class="section-subtitle">Intelligent features designed for meaningful connections</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3>AI-Powered Matching</h3>
+                    <p>Our advanced algorithm analyzes personality traits, interests, and preferences to find your ideal matches.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Safe & Secure</h3>
+                    <p>Your privacy matters. All profiles are verified and your data is protected with encryption.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-heart-pulse"></i>
+                    </div>
+                    <h3>Compatibility Score</h3>
+                    <p>See your compatibility percentage with potential matches based on multiple factors.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h3>Real-Time Chat</h3>
+                    <p>Connect instantly with your matches through our seamless messaging platform.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <div class="cta-container">
+            <h2 class="cta-title">Ready to Find Love?</h2>
+            <p class="cta-text">Join thousands of singles who found their perfect match</p>
+            <a href="{% url 'register' %}" class="btn-cta">Create Free Account</a>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2026 HeartMatch. Made with <i class="fas fa-heart"></i> for love.</p>
+        </div>
+    </footer>
+
+    <script src="https://kit.fontawesome.com/your-kit-id.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</body>
+</html>

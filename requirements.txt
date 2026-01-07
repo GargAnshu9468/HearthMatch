@@ -1,0 +1,9 @@
+Django
+Pillow
+django-crispy-forms
+crispy-bootstrap4
+scikit-learn
+numpy
+pandas
+python-decouple
+django-cors-headers
